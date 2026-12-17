@@ -14,12 +14,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write # version commit, tag, GitHub release
+  security-events: write # Trivy SARIF upload
+
 jobs:
   release:
-    uses: epam/ai-dial-ci/.github/workflows/python_docker_release.yml@4.11.0
+    uses: epam/ai-dial-ci/.github/workflows/python_docker_release.yml@6.0.1
     with:
       promote: ${{ github.event_name == 'workflow_dispatch' && inputs.promote }}
+      dockerhub-enabled: true
       python-version: 3.11
       poetry-version: 2.2.1
       maximize-build-space: true
+      ort-enabled: false # TODO: re-enable ORT once python-inspector be able to resolve manylinux_X_Y wheels (e.g. nvidia-* CUDA 13 deps): https://github.com/aboutcode-org/python-inspector/issues/199
     secrets: inherit
