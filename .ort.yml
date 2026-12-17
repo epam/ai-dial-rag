@@ -16,10 +16,6 @@ excludes:
     - pattern: "eval"
       reason: "DEV_DEPENDENCY_OF"
       comment: "Packages for quality evaluation only."
-license_choices:
-  repository_license_choices:
-    - given: FTL OR GPL-2.0-or-later
-      choice: FTL
 resolutions:
   rule_violations:
     - message: ".*PyPI::aidial-sdk:0\\.39\\.0.*"

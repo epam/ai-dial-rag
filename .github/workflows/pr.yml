@@ -20,4 +20,5 @@ jobs:
       poetry-version: 2.2.1
       maximize-build-space: true
       platforms: "linux/amd64,linux/arm64"
+      ort-enabled: false # TODO: re-enable ORT once python-inspector be able to resolve manylinux_X_Y wheels (e.g. nvidia-* CUDA 13 deps): https://github.com/aboutcode-org/python-inspector/issues/199
     secrets: inherit
