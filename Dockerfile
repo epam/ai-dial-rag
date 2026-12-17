@@ -42,7 +42,7 @@ RUN uv python install 3.11
 # msgpack 1.1.2 and setuptools 70.3.0, which Trivy flags as HIGH
 # (GHSA-6v7p-g79w-8964, CVE-2025-47273). Uninstalling pip cleanly removes the
 # package, its dist-info, and the bin/pip* scripts in one step (plus the SBOM).
-RUN /opt/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11 -m pip uninstall -y pip setuptools --break-system-packages
+RUN /opt/uv/python/cpython-3.11-linux-*-gnu/bin/python3.11 -m pip uninstall -y pip setuptools --break-system-packages
 
 ENV VIRTUAL_ENV=/opt/venv
 RUN uv venv "$VIRTUAL_ENV" --python 3.11 --relocatable --no-seed
