@@ -66,6 +66,7 @@ from aidial_rag.retrievers.multimodal_retriever import (
     MultimodalRetriever,
 )
 from aidial_rag.retrievers.semantic_retriever import SemanticRetriever
+from aidial_rag.url_utils import is_dial_api_url
 from aidial_rag.utils import format_size, timed_stage
 
 logger = logging.getLogger(__name__)
@@ -123,7 +124,7 @@ async def load_document_impl(
     absolute_url = attachment_link.absolute_url
     headers = (
         {"api-key": dial_config.api_key.get_secret_value()}
-        if absolute_url.startswith(dial_config.dial_url)
+        if is_dial_api_url(absolute_url, dial_config.dial_url)
         else {}
     )
 
