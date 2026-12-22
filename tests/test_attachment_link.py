@@ -117,6 +117,35 @@ def test_attachment_link_errors(request_context, link):
 
 
 @pytest.mark.parametrize(
+    "url, expected",
+    [
+        ("http://core.dial/v1/files/bucket/file.txt", True),
+        ("http://core.dial/anything", True),
+        # Spoofed hosts that share a string prefix with the Dial URL.
+        ("http://core.dial.attacker.com/v1/files/bucket/file.txt", False),
+        ("http://core.dial@attacker.com/v1/files/bucket/file.txt", False),
+        ("http://core.dial:9999/v1/files/bucket/file.txt", False),
+        ("https://core.dial/v1/files/bucket/file.txt", False),
+        ("http://evil.core.dial/v1/files/bucket/file.txt", False),
+        ("http://attacker.com/v1/files/bucket/file.txt", False),
+    ],
+)
+def test_is_dial_url(request_context, url, expected):
+    assert request_context.is_dial_url(url) is expected
+
+
+def test_spoofed_dial_url_has_no_metadata(request_context):
+    # A URL on a look-alike host must not be treated as a Dial document,
+    # otherwise the api-key would be sent to the attacker's host.
+    attachment_link = AttachmentLink.from_link(
+        request_context,
+        "http://core.dial.attacker.com/v1/files/bucket/file.txt",
+    )
+    assert attachment_link.is_dial_document is False
+    assert attachment_link.dial_metadata_url is None
+
+
+@pytest.mark.parametrize(
     "link, expected_dial_link, expected_absolute_url, expected_metadata_url",
     [
         (
@@ -150,3 +179,41 @@ def test_metadata_url(
     assert attachment_link.dial_link == expected_dial_link
     assert attachment_link.absolute_url == expected_absolute_url
     assert attachment_link.dial_metadata_url == expected_metadata_url
+
+
+@pytest.fixture
+def prefixed_request_context():
+    return RequestContext(
+        dial_config=DialConfig(
+            dial_url="http://core.dial/prefix/",
+            api_key=SecretStr(""),
+        ),
+        choice=Choice(queue=MagicMock(), choice_index=0),
+        dial_limited_resources=DialLimitedResources(user_limits_mock()),
+    )
+
+
+def test_dial_url_with_path_prefix(prefixed_request_context):
+    request_context = prefixed_request_context
+
+    attachment_link = AttachmentLink.from_link(
+        request_context, "files/bucket/file.txt"
+    )
+    assert (
+        attachment_link.absolute_url
+        == "http://core.dial/prefix/v1/files/bucket/file.txt"
+    )
+    assert attachment_link.is_dial_document is True
+
+
+def test_dial_url_with_path_prefix_rejects_other_paths(
+    prefixed_request_context,
+):
+    # A URL on the same host but outside the Dial path prefix belongs to a
+    # different application and must not be treated as a Dial document.
+    assert prefixed_request_context.is_dial_url(
+        "http://core.dial/prefix/v1/files/bucket/file.txt"
+    )
+    assert not prefixed_request_context.is_dial_url(
+        "http://core.dial/other/v1/files/bucket/file.txt"
+    )

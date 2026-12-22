@@ -8,6 +8,7 @@ from aidial_rag.dial_config import DialConfig
 from aidial_rag.dial_user_limits import get_user_limits_for_model
 from aidial_rag.errors import convert_and_log_exceptions
 from aidial_rag.resources.dial_limited_resources import DialLimitedResources
+from aidial_rag.url_utils import is_dial_api_url
 
 
 class RequestContext(BaseModel):
@@ -20,7 +21,7 @@ class RequestContext(BaseModel):
         arbitrary_types_allowed = True
 
     def is_dial_url(self, url: str) -> bool:
-        return url.startswith(self.dial_config.dial_url)
+        return is_dial_api_url(url, self.dial_config.dial_url)
 
     @property
     def dial_base_url(self) -> str:
