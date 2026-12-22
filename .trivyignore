@@ -25,6 +25,17 @@ CVE-2026-9856 exp:2027-04-30
 # We never call load_custom_generate / GenerativePreTrainedModel.
 CVE-2026-80047 exp:2027-04-30
 
+# transformers: `transformers serve` model-pin bypass allows arbitrary model
+# loading and conditional code execution through the /load_model and
+# /v1/audio/transcriptions handlers
+# https://avd.aquasec.com/nvd/cve-2026-145808
+# Fixed in 5.25.0, but the version is capped at <5.6 by optimum-intel 2.2.0
+# (required by sentence-transformers[openvino]); even the latest optimum-intel
+# (2.4.1) caps transformers at <5.16, so the fix cannot be pulled in.
+# We never run `transformers serve`; the app only uses SentenceTransformer for
+# embeddings, and trust_remote_code is not enabled.
+CVE-2026-145808 exp:2027-04-30
+
 # shadow-utils (login, passwd in the ubuntu:24.04 base image): LPE via AccountsService and shadow-utils - prefix symlink race
 # https://avd.aquasec.com/nvd/cve-2026-150246
 # Fixed in 1:4.13+dfsg1-4ubuntu3.4 (noble-security, 2026-12-16), but the latest published ubuntu:24.04 image (built 2026-12-14) still ships 3.2
