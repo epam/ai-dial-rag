@@ -14,7 +14,8 @@ classifiers = [
 repository = "https://github.com/epam/ai-dial-rag"
 
 [tool.poetry.dependencies]
-python = ">=3.11,<3.12"
+# The lower bound is 3.11.5 (not 3.11.0) because of soupsieve >=3.0.2
+python = ">=3.11.5,<3.12"
 fastapi = "^0.140.13"
 uvicorn = "0.22.0"
 # langchain-openai 1.x requires openai>=2.45.0.
